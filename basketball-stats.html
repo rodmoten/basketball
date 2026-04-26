@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>i9 Basketball Stat Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap');
+
+  :root {
+    --orange: #E85D04;
+    --orange-light: #FFF0E6;
+    --navy: #0B1F3A;
+    --navy-mid: #1A3560;
+    --green: #1A7A4A;
+    --green-light: #E6F5ED;
+    --red: #B91C1C;
+    --red-light: #FEE2E2;
+    --blue: #1D4ED8;
+    --blue-light: #EFF6FF;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-400: #9CA3AF;
+    --gray-600: #4B5563;
+    --gray-800: #1F2937;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--navy);
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--navy);
+    border-bottom: 3px solid var(--orange);
+    padding: 14px 16px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .logo span { color: #fff; }
+
+  .header-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .field-group { display: flex; flex-direction: column; gap: 3px; }
+  .field-group label { font-size: 10px; font-weight: 600; color: var(--orange); letter-spacing: 0.5px; text-transform: uppercase; }
+  .field-group input {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    padding: 5px 8px;
+    width: 100%;
+  }
+  .field-group input::placeholder { color: rgba(255,255,255,0.35); }
+  .field-group input:focus { outline: none; border-color: var(--orange); }
+
+  main { padding: 12px; }
+
+  .player-card {
+    background: #fff;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .player-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--navy-mid);
+    padding: 8px 12px;
+  }
+
+  .player-num-input {
+    width: 36px;
+    background: var(--orange);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 4px;
+    text-align: center;
+  }
+  .player-num-input::placeholder { color: rgba(255,255,255,0.6); }
+  .player-num-input:focus { outline: 2px solid rgba(255,255,255,0.5); }
+
+  .player-name-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 4px 2px;
+  }
+  .player-name-input::placeholder { color: rgba(255,255,255,0.35); }
+  .player-name-input:focus { outline: none; border-bottom-color: var(--orange); }
+
+  .player-total-pts {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    min-width: 36px;
+    text-align: right;
+  }
+  .player-total-label {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    text-align: right;
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .player-card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--gray-200);
+  }
+
+  .stat-block {
+    background: #fff;
+    padding: 8px 10px;
+  }
+
+  .stat-block.points-block {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .stat-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gray-800);
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ctrl-btn:active { transform: scale(0.92); }
+  .ctrl-btn.minus { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .ctrl-btn.plus  { background: var(--green-light); border-color: var(--green); color: var(--green); }
+
+  .pts-btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pts-label { font-size: 10px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 2px; }
+
+  .pts-btn {
+    width: 44px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1.5px solid;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pts-btn:active { transform: scale(0.92); }
+  .pts-btn.p1 { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+  .pts-btn.p2 { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .pts-btn.p3 { background: #FFF7ED; border-color: var(--orange); color: var(--orange); }
+  .pts-btn.pminus { background: var(--red-light); border-color: var(--red); color: var(--red); }
+
+  .pts-running {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-left: 6px;
+  }
+
+  .bottom-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--navy);
+    border-top: 2px solid var(--orange);
+    padding: 10px 12px;
+  }
+
+  .totals-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .total-chip {
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .total-chip-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+  }
+  .total-chip-lbl {
+    font-size: 9px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .total-chip.highlight .total-chip-val { color: var(--orange); }
+
+  .action-btns { display: flex; gap: 8px; }
+
+  .action-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .action-btn.add { background: var(--orange); color: #fff; }
+  .action-btn.reset { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); }
+  .action-btn.copy { background: var(--green); color: #fff; }
+
+  .toast {
+    position: fixed;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--green);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">i9 <span>SPORTS</span></div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(255,255,255,0.5);letter-spacing:1px;">BASKETBALL STAT TRACKER</div>
+  </div>
+  <div class="header-fields">
+    <div class="field-group">
+      <label>Coach</label>
+      <input id="coach" placeholder="Coach name" />
+    </div>
+    <div class="field-group">
+      <label>Team</label>
+      <input id="team" placeholder="Team name" />
+    </div>
+    <div class="field-group">
+      <label>Date</label>
+      <input id="gamedate" type="date" />
+    </div>
+  </div>
+</header>
+
+<main id="players-list"></main>
+
+<div class="bottom-bar">
+  <div class="totals-strip" id="totals-strip"></div>
+  <div class="action-btns">
+    <button class="action-btn add" onclick="addPlayer()">+ Player</button>
+    <button class="action-btn reset" onclick="resetStats()">Reset</button>
+    <button class="action-btn copy" onclick="copyReport()">Copy Report</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Report copied!</div>
+
+<script>
+let players = [];
+
+function mkPlayer(n) {
+  return { id: Date.now() + n, num: '', name: '', p1: 0, p2: 0, p3: 0, pminus: 0, ast: 0, stl: 0, reb: 0, foul: 0 };
+}
+
+function pts(p) { return p.p1 + p.p2 * 2 + p.p3 * 3 - p.pminus; }
+
+function init() {
+  for (let i = 0; i < 14; i++) players.push(mkPlayer(i));
+  render();
+  document.getElementById('gamedate').valueAsDate = new Date();
+}
+
+function adj(id, key, delta) {
+  const p = players.find(p => p.id === id);
+  if (!p) return;
+  if (key === 'pminus') {
+    if (pts(p) > 0) p.pminus++;
+  } else {
+    p[key] = Math.max(0, p[key] + delta);
+  }
+  renderPlayer(id);
+  renderTotals();
+}
+
+function renderPlayer(id) {
+  const p = players.find(p => p.id === id);
+  if (!p) return;
+  const el = document.getElementById('card-' + id);
+  if (!el) { render(); return; }
+  el.querySelector('.player-total-pts').textContent = pts(p);
+  el.querySelector('.pts-running').textContent = pts(p);
+  ['ast','stl','reb','foul'].forEach(k => {
+    el.querySelector('.val-' + k).textContent = p[k];
+  });
+}
+
+function render() {
+  const list = document.getElementById('players-list');
+  list.innerHTML = '';
+  players.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player-card';
+    div.id = 'card-' + p.id;
+    div.innerHTML = cardHTML(p);
+    list.appendChild(div);
+  });
+  renderTotals();
+}
+
+function cardHTML(p) {
+  return `
+    <div class="player-card-header">
+      <input class="player-num-input" value="${p.num}" placeholder="#" maxlength="3"
+        onchange="updateField(${p.id},'num',this.value)" />
+      <input class="player-name-input" value="${p.name}" placeholder="Player name"
+        onchange="updateField(${p.id},'name',this.value)" />
+      <div>
+        <div class="player-total-pts">${pts(p)}</div>
+        <div class="player-total-label">pts</div>
+      </div>
+    </div>
+    <div class="player-card-body">
+      <div class="stat-block points-block">
+        <span class="pts-label">Points</span>
+        <div class="pts-btn-group">
+          <button class="pts-btn p1" onclick="adj(${p.id},'p1',1)">+1</button>
+          <button class="pts-btn p2" onclick="adj(${p.id},'p2',1)">+2</button>
+          <button class="pts-btn p3" onclick="adj(${p.id},'p3',1)">+3</button>
+          <button class="pts-btn pminus" onclick="adj(${p.id},'pminus',1)">−1</button>
+        </div>
+        <span class="pts-running">${pts(p)}</span>
+      </div>
+      ${statBlockHTML(p, 'ast', 'Assists')}
+      ${statBlockHTML(p, 'stl', 'Steals')}
+      ${statBlockHTML(p, 'reb', 'Rebounds')}
+      ${statBlockHTML(p, 'foul', 'Fouls')}
+    </div>`;
+}
+
+function statBlockHTML(p, key, label) {
+  return `<div class="stat-block">
+    <div class="stat-label">${label}</div>
+    <div class="stat-controls">
+      <button class="ctrl-btn minus" onclick="adj(${p.id},'${key}',-1)">−</button>
+      <span class="stat-val val-${key}">${p[key]}</span>
+      <button class="ctrl-btn plus" onclick="adj(${p.id},'${key}',1)">+</button>
+    </div>
+  </div>`;
+}
+
+function updateField(id, key, val) {
+  const p = players.find(p => p.id === id);
+  if (p) p[key] = val;
+}
+
+function renderTotals() {
+  const t = players.reduce((a, p) => {
+    a.pts += pts(p); a.ast += p.ast; a.stl += p.stl; a.reb += p.reb; a.foul += p.foul;
+    return a;
+  }, { pts: 0, ast: 0, stl: 0, reb: 0, foul: 0 });
+  document.getElementById('totals-strip').innerHTML = `
+    <div class="total-chip highlight"><span class="total-chip-val">${t.pts}</span><span class="total-chip-lbl">Points</span></div>
+    <div class="total-chip"><span class="total-chip-val">${t.ast}</span><span class="total-chip-lbl">Assists</span></div>
+    <div class="total-chip"><span class="total-chip-val">${t.stl}</span><span class="total-chip-lbl">Steals</span></div>
+    <div class="total-chip"><span class="total-chip-val">${t.reb}</span><span class="total-chip-lbl">Rebounds</span></div>
+    <div class="total-chip"><span class="total-chip-val">${t.foul}</span><span class="total-chip-lbl">Fouls</span></div>`;
+}
+
+function addPlayer() {
+  players.push(mkPlayer(players.length));
+  render();
+  setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 50);
+}
+
+function resetStats() {
+  if (!confirm('Reset all stats? Names and numbers will be kept.')) return;
+  players.forEach(p => { p.p1=0; p.p2=0; p.p3=0; p.pminus=0; p.ast=0; p.stl=0; p.reb=0; p.foul=0; });
+  render();
+}
+
+function copyReport() {
+  const coach = document.getElementById('coach').value || '—';
+  const team = document.getElementById('team').value || '—';
+  const date = document.getElementById('gamedate').value || '—';
+  let lines = [
+    `i9 Sports Basketball Stat Report`,
+    `Coach: ${coach}  |  Team: ${team}  |  Date: ${date}`,
+    ``,
+    `#    Player               Pts  Ast  Stl  Reb  Foul`,
+    `${'─'.repeat(50)}`
+  ];
+  players.filter(p => p.name || pts(p) || p.ast || p.stl || p.reb || p.foul).forEach(p => {
+    const n = (p.num || '').padEnd(4);
+    const nm = (p.name || '').padEnd(20).slice(0, 20);
+    lines.push(`${n} ${nm} ${String(pts(p)).padEnd(4)} ${String(p.ast).padEnd(4)} ${String(p.stl).padEnd(4)} ${String(p.reb).padEnd(4)} ${p.foul}`);
+  });
+  const t = players.reduce((a,p)=>{ a.pts+=pts(p);a.ast+=p.ast;a.stl+=p.stl;a.reb+=p.reb;a.foul+=p.foul;return a;},{pts:0,ast:0,stl:0,reb:0,foul:0});
+  lines.push(`${'─'.repeat(50)}`);
+  lines.push(`     ${'TOTALS'.padEnd(20)} ${String(t.pts).padEnd(4)} ${String(t.ast).padEnd(4)} ${String(t.stl).padEnd(4)} ${String(t.reb).padEnd(4)} ${t.foul}`);
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
